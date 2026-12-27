@@ -112,7 +112,8 @@ def bump(dev=False):
 
 
 @main.command
-def build():
+@click.pass_context
+def build(ctx):
     """Build project wheel"""
 
     python = sys.executable
@@ -124,7 +125,9 @@ def build():
     else:
         target = "wheel"
 
-    utils.run_command(f"{python} -m build --{target}")
+    status = utils.run_command(f"{python} -m build --{target}")
+    if status:
+        ctx.exit(status)
 
 
 
@@ -149,7 +152,9 @@ def publish(ctx, test_pypi=False, verbose=False):
 
     command = f"{python} -mtwine upload {flags} dist/*"
 
-    utils.run_command(command)
+    status = utils.run_command(command)
+    if status:
+        ctx.exit(status)
 
 
 
