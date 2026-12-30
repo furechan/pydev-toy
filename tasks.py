@@ -85,10 +85,12 @@ def build(c):
 
 
 
-@task(clean)
+@task
 def release(c):
     """Build and publish package wheel"""
+    c.run('PYPI_TOKEN=chamberme chamber exec --strict pypi -- sh -c \'test -n "$PYPI_TOKEN"\'')
 
+    clean(c)
     git_found = ROOTDIR.joinpath(".git").exists()
 
     with c.cd(ROOTDIR):
@@ -106,7 +108,10 @@ def release(c):
         if git_found:
             c.run(f"git commit -am 'Release {version}'")
 
-        c.run("uv publish")
+        c.run(
+            "PYPI_TOKEN=chamberme chamber exec --strict pypi -- "
+            'sh -c \'export UV_PUBLISH_TOKEN="${PYPI_TOKEN:?}"; unset PYPI_TOKEN; exec uv publish "$@"\' sh'
+        )
 
         c.run("uv version --bump patch --bump dev=0")
         version = get_version(c)
